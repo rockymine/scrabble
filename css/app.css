@@ -234,9 +234,7 @@ small { font-size: 0.75em; }
 }
 .score-card.active { background: var(--board); color: var(--board-ink); border-color: var(--board); }
 .score-name { font-size: 1.05rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.score-total { font-size: clamp(2rem, 9vw, 2.8rem); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .score-last { font-size: 0.8rem; opacity: 0.8; }
-.lead-mark { color: #d9a400; }
 
 .entry { display: flex; flex-direction: column; gap: 10px; }
 .who { font-size: 1.4rem; text-align: center; line-height: 1.2; }
