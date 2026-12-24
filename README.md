@@ -13,7 +13,9 @@ Daten bleiben auf dem Gerät (IndexedDB).
 - **Während des Spiels**
   - große Ziffern-Tasten für die Punkte (Pflicht), Wort optional
   - „Aussetzen / Getauscht“ = Zug mit 0 Punkten, im Verlauf markiert
-  - automatischer Wechsel zum nächsten Spieler, Summen immer groß sichtbar
+  - automatischer Wechsel zum nächsten Spieler
+  - keine Zwischensummen: Der Punktestand bleibt verborgen, bis die Partie
+    gespeichert ist (auch auf der Startseite, im Archiv und beim Nachtragen)
   - „Rückgängig“ für den letzten Zug (Werte landen wieder im Eingabefeld)
   - jeden Zug im Verlauf antippen und korrigieren
   - jeder Zug wird sofort gespeichert – App schließen schadet nicht

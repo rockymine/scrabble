@@ -285,6 +285,8 @@ async function createPlayer(rawName) {
 /**
  * Formular für das Spielende (Hausregel). getGame() liefert ein Objekt mit
  * playerIds und turns (bei Papierpartien ein vorläufiges).
+ * Der Endstand wird nur beim nachträglichen Bearbeiten (initial gesetzt) als
+ * Vorschau gezeigt – sonst bleibt er bis zum Speichern verborgen.
  */
 function endForm(getGame, initial = null) {
   let out = initial ? (initial.outPlayerId ?? 'none') : null;
@@ -314,6 +316,7 @@ function endForm(getGame, initial = null) {
   }
 
   function renderPreview() {
+    if (!initial) return;
     const game = getGame();
     const end = currentEnd(false);
     if (!end) { previewBox.replaceChildren(); return; }
@@ -377,7 +380,7 @@ function endForm(getGame, initial = null) {
     renderPreview();
   }
   render();
-  return { el, render, renderPreview, getEnd: () => currentEnd(true) };
+  return { el, render, getEnd: () => currentEnd(true) };
 }
 
 function winnerLine(game) {
@@ -388,10 +391,11 @@ function winnerLine(game) {
     names.length === 1 ? `${names[0]} gewinnt!` : `Gleichstand: ${names.join(' & ')}`);
 }
 
+/** Spieler mit Endstand; bei laufenden Partien nur die Namen (kein Zwischenstand). */
 function scoreSummary(game) {
-  const ids = [...game.playerIds];
-  if (game.finalScores) ids.sort((a, b) => game.finalScores[b] - game.finalScores[a]);
-  const totals = game.finalScores || G.turnTotals(game);
+  if (game.status !== 'finished') return h('span', { class: 'score-summary' }, game.playerIds.map(pname).join(' · '));
+  const totals = game.finalScores;
+  const ids = [...game.playerIds].sort((a, b) => totals[b] - totals[a]);
   return h('span', { class: 'score-summary' },
     ids.map((id, i) => [
       i ? h('span', { class: 'sep' }, ' · ') : null,
@@ -517,21 +521,12 @@ async function playView() {
   const undoBtn = h('button', { class: 'btn secondary', onclick: undo }, '↶ Rückgängig');
 
   function renderBoard() {
-    const totals = G.turnTotals(game);
+    // Bewusst ohne Summen und Führung: Der Punktestand wird erst am Ende gezeigt.
     const cur = G.currentPlayerId(game);
-    const best = Math.max(...Object.values(totals));
-    const lastByPlayer = {};
-    for (const t of game.turns) lastByPlayer[t.playerId] = t;
     board.replaceChildren(
-      ...game.playerIds.map((id) => {
-        const last = lastByPlayer[id];
-        return h('div', { class: 'score-card' + (id === cur ? ' active' : '') },
-          h('div', { class: 'score-name' }, pname(id)),
-          h('div', { class: 'score-total' }, totals[id]),
-          h('div', { class: 'score-last' },
-            last ? (last.pass ? 'zuletzt: ausgesetzt' : `zuletzt: +${last.points}`) : ' ',
-            totals[id] === best && best > 0 ? h('span', { class: 'lead-mark', title: 'Führt' }, ' ★') : null));
-      }),
+      ...game.playerIds.map((id) =>
+        h('div', { class: 'score-card' + (id === cur ? ' active' : '') },
+          h('div', { class: 'score-name' }, pname(id)))),
     );
   }
 
@@ -710,7 +705,7 @@ async function endView() {
       await db.saveGame(game);
       go('#/partie/' + game.id);
     },
-  }, 'Partie speichern');
+  }, 'Speichern & Ergebnis zeigen');
 
   return {
     title: 'Partie beenden',
@@ -905,9 +900,8 @@ async function paperView() {
         const info = h('div', { class: 'paper-info' });
         const update = () => {
           const { turns, errors } = G.parseTurnList(lists[id]);
-          const sum = turns.reduce((s, t) => s + t.points, 0);
           info.replaceChildren(
-            h('span', null, `${turns.length} Züge · Summe ${sum}`),
+            h('span', null, `${turns.length} ${turns.length === 1 ? 'Zug' : 'Züge'}`),
             errors.length ? h('span', { class: 'error' }, ` · nicht erkannt: ${errors.join(' ')}`) : null);
         };
         const ta = h('textarea', {
@@ -916,7 +910,7 @@ async function paperView() {
           inputmode: 'text',
           placeholder: 'z. B. 12 24 8 0 31 …',
           value: lists[id] || '',
-          oninput: (e) => { lists[id] = e.target.value; update(); end.renderPreview(); },
+          oninput: (e) => { lists[id] = e.target.value; update(); },
         });
         update();
         return h('label', { class: 'field' }, h('span', null, pname(id)), ta, info);
@@ -960,7 +954,7 @@ async function paperView() {
         h('b', null, '0'), ' oder ', h('b', null, '-'), ' = ausgesetzt/getauscht. Ein Wort darf direkt hinter der Zahl stehen (z. B. „24 HAUS“).'),
       listsBox),
     endCard,
-    h('div', { class: 'sticky-actions' }, h('button', { class: 'btn primary big', onclick: save }, 'Papierpartie speichern')),
+    h('div', { class: 'sticky-actions' }, h('button', { class: 'btn primary big', onclick: save }, 'Speichern & Ergebnis zeigen')),
   );
   renderLists();
   return { title: 'Papierpartie nachtragen', content };
