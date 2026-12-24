@@ -234,7 +234,6 @@ small { font-size: 0.75em; }
 }
 .score-card.active { background: var(--board); color: var(--board-ink); border-color: var(--board); }
 .score-name { font-size: 1.05rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.score-last { font-size: 0.8rem; opacity: 0.8; }
 
 .entry { display: flex; flex-direction: column; gap: 10px; }
 .who { font-size: 1.4rem; text-align: center; line-height: 1.2; }

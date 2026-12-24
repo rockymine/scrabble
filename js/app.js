@@ -523,16 +523,10 @@ async function playView() {
   function renderBoard() {
     // Bewusst ohne Summen und Führung: Der Punktestand wird erst am Ende gezeigt.
     const cur = G.currentPlayerId(game);
-    const lastByPlayer = {};
-    for (const t of game.turns) lastByPlayer[t.playerId] = t;
     board.replaceChildren(
-      ...game.playerIds.map((id) => {
-        const last = lastByPlayer[id];
-        return h('div', { class: 'score-card' + (id === cur ? ' active' : '') },
-          h('div', { class: 'score-name' }, pname(id)),
-          h('div', { class: 'score-last' },
-            last ? (last.pass ? 'zuletzt: ausgesetzt' : `zuletzt: +${last.points}`) : 'noch kein Zug'));
-      }),
+      ...game.playerIds.map((id) =>
+        h('div', { class: 'score-card' + (id === cur ? ' active' : '') },
+          h('div', { class: 'score-name' }, pname(id)))),
     );
   }
 
